@@ -106,6 +106,18 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', message: 'Campusly API Server is running.', timestamp: new Date() });
 });
 
+// Serve static frontend in production if dist exists
+const distDir = path.join(__dirname, '..', 'dist');
+if (fs.existsSync(distDir)) {
+  app.use(express.static(distDir));
+  app.get('*', (req, res, next) => {
+    if (req.path.startsWith('/api') || req.path.startsWith('/uploads') || req.path.startsWith('/health')) {
+      return next();
+    }
+    res.sendFile(path.join(distDir, 'index.html'));
+  });
+}
+
 // Global error handler
 app.use((err, req, res, next) => {
   console.error('Express global error handler:', err.stack);
