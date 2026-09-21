@@ -16,6 +16,8 @@ import notificationsRoutes from './routes/notifications.js';
 import spotifyRoutes from './routes/spotify.js';
 import gamificationRoutes from './routes/gamification.js';
 
+import os from 'os';
+
 dotenv.config();
 
 const __filename = fileURLToPath(import.meta.url);
@@ -28,21 +30,28 @@ const PORT = process.env.PORT || 5000;
 await initDB();
 
 // Middleware
-const clientUrl = process.env.CLIENT_URL || '*';
+const clientUrl = process.env.CLIENT_URL;
 app.use(cors({
-  origin: clientUrl,
+  origin: clientUrl || true,
   methods: ['GET', 'POST', 'PUT', 'DELETE'],
   allowedHeaders: ['Content-Type', 'X-User-ID']
 }));
 app.use(express.json());
+
+const uploadsDir = process.env.UPLOADS_DIR || path.join(os.tmpdir(), 'campusly_uploads');
+try {
+  if (!fs.existsSync(uploadsDir)) {
+    fs.mkdirSync(uploadsDir, { recursive: true });
+  }
+} catch (err) {
+  // ignore
+}
 
 // Serve uploaded files with path-traversal protection
 app.get('/uploads/:filename', async (req, res) => {
   try {
     const { filename } = req.params;
     const safeFilename = path.basename(filename);
-    
-    const uploadsDir = path.join(__dirname, 'uploads');
     const filePath = path.join(uploadsDir, safeFilename);
     
     if (!fs.existsSync(filePath)) {
@@ -103,7 +112,7 @@ app.use((err, req, res, next) => {
   res.status(500).json({ error: 'Internal Server Error' });
 });
 
-if (process.env.NODE_ENV !== 'test') {
+if (process.env.NODE_ENV !== 'test' && !process.env.VERCEL) {
   app.listen(PORT, () => {
     console.log(`================================================`);
     console.log(` Campusly server is online!`);

@@ -8,13 +8,18 @@ import { fileURLToPath } from 'url';
 import { dbRun, dbGet, dbAll } from '../db.js';
 import { requireUser } from '../middleware/auth.js';
 import { loginLimiter } from '../middleware/rateLimit.js';
+import os from 'os';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
-const uploadDir = path.join(__dirname, '..', 'uploads');
+const uploadDir = process.env.UPLOADS_DIR || path.join(os.tmpdir(), 'campusly_uploads');
 
-if (!fs.existsSync(uploadDir)) {
-  fs.mkdirSync(uploadDir, { recursive: true });
+try {
+  if (!fs.existsSync(uploadDir)) {
+    fs.mkdirSync(uploadDir, { recursive: true });
+  }
+} catch (err) {
+  console.warn('Avatar uploadDir initialization warning:', err.message);
 }
 
 const storage = multer.diskStorage({

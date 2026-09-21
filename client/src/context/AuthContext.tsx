@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 // API base URL can be overridden for a deployed backend
-export const API_BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+export const API_BASE_URL = import.meta.env.VITE_API_URL || '/api';
 
 interface User {
   id: string;
@@ -18,7 +18,7 @@ interface AuthResult {
 
 interface AuthContextType {
   user: User | null;
-  sessionId: string | null;
+  sessionId: string;
   loading: boolean;
   error: string | null;
   login: (email: string, password: string) => Promise<AuthResult>;
@@ -32,7 +32,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<User | null>(null);
-  const [sessionId, setSessionId] = useState<string | null>(null);
+  const [sessionId, setSessionId] = useState<string>(() => localStorage.getItem('campusly_session') || '');
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -135,7 +135,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const logout = () => {
     setUser(null);
-    setSessionId(null);
+    setSessionId('');
     localStorage.removeItem('campusly_session');
     localStorage.removeItem('campusly_user');
   };

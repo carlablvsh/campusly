@@ -376,7 +376,7 @@ const evaluateAchievements = async (userId, currentStreak, totalXP) => {
   try {
     // 1. Fetch completed assignments count
     const assRow = await dbGet(
-      'SELECT COUNT(*) as count FROM assignments WHERE user_id = ? AND status = "completed"',
+      "SELECT COUNT(*) as count FROM assignments WHERE user_id = ? AND status = 'completed'",
       [userId]
     );
     const completedAssignmentsCount = assRow ? assRow.count : 0;
@@ -385,7 +385,7 @@ const evaluateAchievements = async (userId, currentStreak, totalXP) => {
     const attRow = await dbGet(
       `SELECT COUNT(*) as count FROM attendance_logs al 
        JOIN subjects s ON al.subject_id = s.id 
-       WHERE s.user_id = ? AND al.status = "present"`,
+       WHERE s.user_id = ? AND al.status = 'present'`,
       [userId]
     );
     const attendedClassesCount = attRow ? attRow.count : 0;
@@ -394,7 +394,7 @@ const evaluateAchievements = async (userId, currentStreak, totalXP) => {
     let studySessionsCount = 0;
     try {
       const studyRow = await dbGet(
-        'SELECT COUNT(*) as count FROM xp_logs WHERE user_id = ? AND action = "study_session"',
+        "SELECT COUNT(*) as count FROM xp_logs WHERE user_id = ? AND action = 'study_session'",
         [userId]
       );
       studySessionsCount = studyRow ? studyRow.count : 0;
